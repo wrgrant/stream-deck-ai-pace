@@ -25,7 +25,7 @@ import {
 } from "../settings/usage-settings.ts";
 import { logger } from "../utils/logger.ts";
 
-/** Countdown redraw cadence (no network) so the "in 7h 58m" text ticks smoothly. */
+/** Redraw cadence (no network) so the countdown and pace marker move between fetches. */
 const COUNTDOWN_REDRAW_MS = 60_000;
 
 interface KeyRuntime {
@@ -151,12 +151,7 @@ export class SingleWindowAction extends SingletonAction<UsageActionSettings> {
 	}
 
 	private async draw(runtime: KeyRuntime, snapshot: UsageSnapshot): Promise<void> {
-		const svg = renderSingleWindowIcon(snapshot, {
-			window: runtime.displayConfig.window,
-			resetDisplay: runtime.displayConfig.resetDisplay,
-			dateFormat: runtime.displayConfig.dateFormat,
-			providerAccent: runtime.displayConfig.providerAccent,
-		});
+		const svg = renderSingleWindowIcon(snapshot, { window: runtime.displayConfig.window });
 		await runtime.action.setImage(toDataUrl(svg));
 	}
 }

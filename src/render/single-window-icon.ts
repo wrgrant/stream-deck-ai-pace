@@ -1,163 +1,140 @@
-import { statusForPercent } from "../providers/status.ts";
 import type { StatusThresholds, UsageSnapshot, UsageWindow } from "../providers/types.ts";
 import { DEFAULT_THRESHOLDS } from "../providers/types.ts";
-import { formatCountdown, formatResetTime, type DateFormat } from "../utils/time.ts";
-import { paletteForStatus, providerColors, type Palette } from "./colors.ts";
+import { elapsedFraction, formatCountdown, formatResetWhen } from "../utils/time.ts";
+import { logoSvg } from "./logos.ts";
 import { SIZE, escapeXml } from "./svg.ts";
-import type { ProviderAccent, ResetDisplay, WindowKind } from "../settings/usage-settings.ts";
+import type { WindowKind } from "../settings/usage-settings.ts";
 
 export interface SingleWindowOptions {
 	window: WindowKind;
-	resetDisplay: ResetDisplay;
-	dateFormat: DateFormat;
-	providerAccent: ProviderAccent;
-	/** Injectable clock for the countdown (testability). */
+	/** Injectable clock for the reset text and pace marker (testability). */
 	now?: Date;
 }
 
 const FONT = "Helvetica, Arial, sans-serif";
+const BACKGROUND = "#111";
+const WHITE = "#fff";
+const AMBER = "#ff9f0a";
+const RED = "#ff453a";
+
+/** Vertical bar geometry: right edge of the key, full height inside a 14px margin. */
+const BAR = { x: 118, y: 14, width: 10, height: 116 };
+/** Percentage points of usage ahead of the elapsed time before the key turns amber. */
+const AHEAD_OF_PACE_POINTS = 10;
 
 /**
- * Render a single usage window (one provider + one window) at a larger size, with the
- * percentage, a bar or donut, and optional reset date/countdown beneath.
+ * Render one usage window (one provider + one window) as a key face:
+ *
+ *   [logo] 5H        ┃▲ pace marker: how much of the window's time has gone
+ *   18%              ┃  (the bar is usage, filling from the bottom)
+ *   5pm              ┃
+ *   in 1h 0m         ┃
+ *
+ * Line 3 is when the window resets (time today, `Tmrw 4pm`, or `Wed 6:16am`). Line 4 is the
+ * countdown, or for Codex the number of reset credits left. The bar and percentage are white
+ * while usage is at or behind the pace of time, amber when usage runs ahead of it, and red at
+ * the critical threshold.
  */
 export function renderSingleWindowIcon(snapshot: UsageSnapshot, options: SingleWindowOptions): string {
+	const now = options.now ?? new Date();
+	const caption = windowCaption(snapshot, options.window);
 	const status = snapshot.status;
-	const label = `${providerLabel(snapshot.provider)} ${snapshot.provider === "copilot" ? "MO" : windowLabel(options.window)}`;
-	const provider = providerColors(snapshot.provider);
-	const accentMode = options.providerAccent;
 
 	if (status === "auth_required" || status === "rate_limited" || status === "error") {
-		return renderMessage(status, label);
+		return renderMessage(snapshot, caption, messageText(status));
 	}
-
 	const win = selectWindow(snapshot, options.window);
 	if (win.usedPercent === null) {
-		return renderMessage("error", label, "No Data");
+		return renderMessage(snapshot, caption, "No data");
 	}
 
-	const thresholds = snapshot.thresholds ?? DEFAULT_THRESHOLDS;
-	const accent = paletteForStatus(statusForPercent(win.usedPercent, thresholds)).accent;
-	const palette = paletteForStatus("ok");
-	const resetLines = buildResetLines(win, options);
-	const winText = snapshot.provider === "copilot" ? "MO" : windowLabel(options.window);
+	const used = Math.max(0, Math.min(100, Math.round(win.usedPercent)));
+	const elapsed = elapsedFraction(win, now);
+	const color = usageColor(used, elapsed, snapshot.thresholds ?? DEFAULT_THRESHOLDS);
+	const when = formatResetWhen(win.resetAt, now);
+	const detail = detailLine(snapshot, win, now);
 
-	const background = accentMode === "tint" ? provider.tint : palette.background;
-	const frame =
-		accentMode === "frame"
-			? `<rect x="3" y="3" width="${SIZE - 6}" height="${SIZE - 6}" rx="14" fill="none" stroke="${provider.accent}" stroke-width="4"/>`
-			: "";
-	const staleDot = snapshot.stale
-		? `<circle cx="${SIZE - 9}" cy="9" r="3" fill="${palette.textMuted}"><title>stale</title></circle>`
-		: "";
-
-	// Window label (5H/7D, MO for Copilot) gets the provider's brand color so it stands apart from the reset text.
-	const winColor = provider.accent;
-	// On a tinted background the default dark track is barely visible — use a light track instead.
-	const trackColor = accentMode === "tint" ? "#b9b9be" : palette.track;
-	const body = renderGauge(win.usedPercent, accent, palette, winText, winColor, trackColor, resetLines.length);
-
-	return `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 ${SIZE} ${SIZE}">
-  <rect width="${SIZE}" height="${SIZE}" fill="${background}"/>
-  ${frame}
-  ${body}
-  ${resetText(resetLines, palette)}
-  ${staleDot}
-</svg>`;
+	return frame(`
+  ${header(snapshot, caption)}
+  ${text(16, 76, 34, 700, color, `${used}%`)}
+  ${when ? text(16, 103, 15, 600, WHITE, when, 0.5) : ""}
+  ${detail ? text(16, 125, 15, 600, WHITE, detail, 0.5) : ""}
+  ${bar(used, color)}
+  ${elapsed === null ? "" : paceMarker(elapsed)}`, snapshot.stale);
 }
 
-/**
- * Gauge layout: a 270° arc (open at the bottom). The window label sits in the bottom gap; the
- * percentage is centered inside, sized to stay clear of the ring with padding.
- */
-function renderGauge(
-	percent: number,
-	accent: string,
-	palette: Palette,
-	winText: string,
-	winColor: string,
-	trackColor: string,
-	resetLineCount: number,
-): string {
-	const pct = clampPct(percent);
-	const cx = SIZE / 2;
-	const cy = resetLineCount === 2 ? 60 : resetLineCount === 1 ? 66 : 74;
-	const r = 46;
-	const stroke = 11;
-
-	// Arc sweeps 270°: from 135° (lower-left) clockwise over the top to 45° (lower-right),
-	// leaving a 90° gap at the bottom for the window label.
-	const START = 135;
-	const SWEEP = 270;
-	const track = arcPath(cx, cy, r, START, SWEEP);
-	const filledSweep = (SWEEP * pct) / 100;
-	const fill = arcPath(cx, cy, r, START, filledSweep);
-
-	// % font sized so the text box stays inside the inner radius with padding.
-	const pctFont = pct >= 100 ? 26 : 30;
-
-	return `
-  <path d="${track}" fill="none" stroke="${trackColor}" stroke-width="${stroke}" stroke-linecap="round"/>
-  ${pct > 0 ? `<path d="${fill}" fill="none" stroke="${accent}" stroke-width="${stroke}" stroke-linecap="round"/>` : ""}
-  <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-family="${FONT}" font-size="${pctFont}" font-weight="800" fill="${accent}">${pct}<tspan font-size="${Math.round(pctFont * 0.5)}">%</tspan></text>
-  <text x="${cx}" y="${cy + r - 1}" text-anchor="middle" font-family="${FONT}" font-size="14" font-weight="700" fill="${winColor}">${escapeXml(winText)}</text>`;
+/** Usage color: red at critical, amber when running ahead of time (or past warning with no pace), else white. */
+function usageColor(used: number, elapsed: number | null, thresholds: StatusThresholds): string {
+	if (used >= thresholds.critical) {
+		return RED;
+	}
+	if (elapsed === null) {
+		return used >= thresholds.warning ? AMBER : WHITE;
+	}
+	return used > elapsed * 100 + AHEAD_OF_PACE_POINTS ? AMBER : WHITE;
 }
 
-/**
- * Build an SVG arc path string. Angles in degrees, measured clockwise from the 3 o'clock
- * position with +y downward (SVG convention). `sweepDeg` is the clockwise extent.
- */
-function arcPath(cx: number, cy: number, r: number, startDeg: number, sweepDeg: number): string {
-	const start = polar(cx, cy, r, startDeg);
-	const end = polar(cx, cy, r, startDeg + sweepDeg);
-	const largeArc = sweepDeg > 180 ? 1 : 0;
-	return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
-}
-
-function polar(cx: number, cy: number, r: number, deg: number): { x: number; y: number } {
-	const rad = (deg * Math.PI) / 180;
-	return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
-}
-
-/** Build the 0-2 reset text lines based on resetDisplay. */
-function buildResetLines(win: UsageWindow, options: SingleWindowOptions): string[] {
-	const lines: string[] = [];
-	const now = options.now ?? new Date();
-	const datetime = formatResetTime(win.resetAt, options.dateFormat);
+/** Countdown to reset, or — for Codex — the reset credits left, which matter more there. */
+function detailLine(snapshot: UsageSnapshot, win: UsageWindow, now: Date): string | null {
+	if (typeof snapshot.resetCredits === "number") {
+		return `${snapshot.resetCredits} reset${snapshot.resetCredits === 1 ? "" : "s"}`;
+	}
 	const countdown = formatCountdown(win.resetAt, now);
-
-	// No "resets" prefix — context makes it clear, and it saves horizontal space.
-	if ((options.resetDisplay === "datetime" || options.resetDisplay === "both") && datetime) {
-		lines.push(datetime);
+	if (countdown === null) {
+		return null;
 	}
-	if ((options.resetDisplay === "countdown" || options.resetDisplay === "both") && countdown) {
-		lines.push(countdown === "now" ? "now" : `in ${countdown}`);
-	}
-	return lines;
+	return countdown === "now" ? "now" : `in ${countdown}`;
 }
 
-function resetText(lines: string[], palette: Palette): string {
-	if (lines.length === 0) {
-		return "";
+function bar(used: number, color: string): string {
+	const fillHeight = (BAR.height * used) / 100;
+	const track = `<rect data-bar="track" x="${BAR.x}" y="${BAR.y}" width="${BAR.width}" height="${BAR.height}" rx="${BAR.width / 2}" fill="${WHITE}" fill-opacity="0.12"/>`;
+	if (fillHeight <= 0) {
+		return track;
 	}
-	const startY = SIZE - (lines.length === 2 ? 26 : 12);
-	return lines
-		.map(
-			(line, i) =>
-				`<text x="${SIZE / 2}" y="${startY + i * 15}" text-anchor="middle" font-family="${FONT}" font-size="13" font-weight="600" fill="${palette.textMuted}">${escapeXml(line)}</text>`,
-		)
-		.join("\n  ");
+	const fill = `<rect data-bar="fill" x="${BAR.x}" y="${num(BAR.y + BAR.height - fillHeight)}" width="${BAR.width}" height="${num(fillHeight)}" rx="${Math.min(BAR.width / 2, fillHeight / 2)}" fill="${color}"/>`;
+	return track + fill;
 }
 
-function renderMessage(status: UsageSnapshot["status"], label: string, override?: string): string {
-	const palette = paletteForStatus(status);
-	const msg = override ?? messageText(status);
+/**
+ * Where usage would be if spread evenly over the window: a notch cut across the bar plus a
+ * small arrow pointing at it from the left, so it reads over both the track and the fill.
+ */
+function paceMarker(elapsed: number): string {
+	const y = num(BAR.y + BAR.height * (1 - elapsed));
+	return `<g data-pace="${y}">
+    <rect x="${BAR.x - 1}" y="${num(y - 1.5)}" width="${BAR.width + 2}" height="3" fill="${BACKGROUND}"/>
+    <path d="M ${BAR.x - 9} ${num(y - 5)} L ${BAR.x - 3} ${y} L ${BAR.x - 9} ${num(y + 5)} Z" fill="${WHITE}" fill-opacity="0.75"/>
+  </g>`;
+}
+
+function header(snapshot: UsageSnapshot, caption: string): string {
+	return `${logoSvg(snapshot.provider, 12, 10, 28)}
+  ${text(44, 32, 18, 600, WHITE, caption)}`;
+}
+
+function renderMessage(snapshot: UsageSnapshot, caption: string, message: string): string {
+	return frame(`
+  ${header(snapshot, caption)}
+  ${text(16, 84, 20, 700, WHITE, message)}`, false);
+}
+
+function frame(body: string, dimmed: boolean): string {
 	return `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 ${SIZE} ${SIZE}">
-  <rect width="${SIZE}" height="${SIZE}" fill="${palette.background}"/>
-  <rect x="6" y="6" width="${SIZE - 12}" height="${SIZE - 12}" rx="12" fill="none" stroke="${palette.accent}" stroke-width="4"/>
-  <text x="${SIZE / 2}" y="${SIZE / 2 - 8}" text-anchor="middle" font-family="${FONT}" font-size="15" font-weight="700" fill="${palette.text}">${escapeXml(label)}</text>
-  <text x="${SIZE / 2}" y="${SIZE / 2 + 18}" text-anchor="middle" font-family="${FONT}" font-size="16" font-weight="700" fill="${palette.text}">${escapeXml(msg)}</text>
+  <rect width="${SIZE}" height="${SIZE}" fill="${BACKGROUND}"/>
+  <g${dimmed ? ' opacity="0.5"' : ""}>${body}
+  </g>
 </svg>`;
+}
+
+function text(x: number, y: number, size: number, weight: number, fill: string, value: string, opacity?: number): string {
+	const op = opacity === undefined ? "" : ` fill-opacity="${opacity}"`;
+	return `<text x="${x}" y="${y}" font-family="${FONT}" font-size="${size}" font-weight="${weight}"${op} fill="${fill}">${escapeXml(value)}</text>`;
+}
+
+/** Round to one decimal for compact, stable SVG coordinates. */
+function num(n: number): number {
+	return Number(n.toFixed(1));
 }
 
 function messageText(status: UsageSnapshot["status"]): string {
@@ -165,21 +142,23 @@ function messageText(status: UsageSnapshot["status"]): string {
 		case "auth_required":
 			return "Login";
 		case "rate_limited":
-			return "Rate Limited";
+			return "Rate limited";
 		default:
 			return "Error";
 	}
 }
 
-function providerLabel(provider: UsageSnapshot["provider"]): string {
-	switch (provider) {
-		case "codex":
-			return "Codex";
-		case "copilot":
-			return "Copilot";
-		case "claude":
+function windowCaption(snapshot: UsageSnapshot, window: WindowKind): string {
+	if (snapshot.provider === "copilot") {
+		return "Month";
+	}
+	switch (window) {
+		case "weekly":
+			return "Week";
+		case "fable":
+			return "Fable";
 		default:
-			return "Claude";
+			return "5H";
 	}
 }
 
@@ -192,19 +171,4 @@ function selectWindow(snapshot: UsageSnapshot, window: WindowKind): UsageWindow 
 		default:
 			return snapshot.session;
 	}
-}
-
-function windowLabel(window: WindowKind): string {
-	switch (window) {
-		case "weekly":
-			return "7D";
-		case "fable":
-			return "FABLE";
-		default:
-			return "5H";
-	}
-}
-
-function clampPct(percent: number): number {
-	return Math.max(0, Math.min(100, Math.round(percent)));
 }

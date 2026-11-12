@@ -4,9 +4,9 @@ Show your **Claude Code**, **Codex CLI**, and **GitHub Copilot** usage limits ri
 Stream Deck keys.
 
 Each key displays how much of your quota you've used, color-coded by how close you are to the
-limit, and updates automatically. The windows differ per provider: Claude and Codex have a rolling
-**5-hour** and **weekly** quota, while Copilot instead has a single **monthly premium-interactions**
-quota. No tokens to paste — the plugin reads the credentials the official CLIs already created when
+limit, and updates automatically. The windows differ per provider: Claude has a rolling
+**5-hour** and **weekly** quota (plus a Fable weekly quota), Codex plans now have only a **weekly**
+quota plus **reset credits**, and Copilot has a single **monthly premium-interactions** quota. No tokens to paste — the plugin reads the credentials the official CLIs already created when
 you logged in.
 
 > [!WARNING]
@@ -24,9 +24,25 @@ Four action types (drag any of them onto a key):
 | **Claude Usage** | Claude's 5-hour and weekly usage in one key (two bars) |
 | **Codex Usage** | Codex's 5-hour and weekly usage in one key (two bars) |
 | **Copilot Usage** | Copilot's monthly **premium interactions** usage in one key (bar + days-left countdown) |
-| **Usage (single window)** | One provider + one window, larger, with the reset date/time and/or countdown |
+| **Usage (single window)** | One provider + one window per key — the recommended layout (below) |
 
-Color bands (configurable): `0–69%` green · `70–89%` yellow · `90–99%` orange · `100%` red.
+Color bands for the two-bar keys (configurable): `0–69%` green · `70–89%` yellow · `90–99%` orange · `100%` red.
+
+### The single-window key
+
+```
+ [logo] 5H        ▸┃   logo + window name (5H / Week / Fable / Month)
+ 17%               ┃   used percentage
+ 6pm               ┃   when it resets: "6pm" today, "Tmrw 4pm", or "Wed 6:16am"
+ in 1h 34m         █   countdown — or, for Codex, how many reset credits you hold
+```
+
+The bar on the right is usage, filling from the bottom. The **▸ pace marker** beside it shows how
+much of the window's time has already gone — where usage would be if spread evenly. Fill and
+percentage stay white while usage is at or behind the marker, turn **amber** when usage runs more
+than 10 points ahead of it, and **red** at the critical threshold (with no known window length,
+amber starts at the warning threshold). Stale data dims the key. Use one key per window, e.g.
+Claude 5H + Claude Week + Codex Week.
 
 ---
 
@@ -80,11 +96,10 @@ Select a key to configure it:
   Leave empty to use the default. Setting this opts out of the macOS Keychain lookup: an explicit
   path is taken at face value, so a missing file there is reported as an error.
 
-The **single-window** action adds: **Provider** (Claude/Codex/Copilot), **Window** (5-hour / weekly,
-plus Fable 7-day for Claude only; a Copilot key always shows its monthly quota and ignores this
-setting),
-**Reset info** (date-time / countdown / both / hidden), **Date format**, and **Provider accent**
-(colored frame / tinted background / none).
+The **single-window** action adds: **Provider** (Claude/Codex/Copilot) and **Window** (5-hour /
+weekly, plus Fable weekly for Claude only; a Copilot key always shows its monthly quota and ignores
+this setting). Codex windows are placed by their length, not by which slot the endpoint sends them
+in, so a weekly-only Codex plan shows under **Weekly** and its 5-hour window shows "No data".
 
 ### Copilot
 

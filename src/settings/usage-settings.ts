@@ -1,5 +1,4 @@
 import type { StatusThresholds, UsageProvider } from "../providers/types.ts";
-import type { DateFormat } from "../utils/time.ts";
 
 /**
  * Settings persisted per usage key (Claude, Codex, or Copilot), edited via the Property
@@ -16,9 +15,6 @@ export type UsageActionSettings = {
 	// Single-window action only (ignored by the combined Claude/Codex/Copilot actions):
 	provider?: string;
 	window?: string;
-	resetDisplay?: string;
-	dateFormat?: string;
-	providerAccent?: string;
 };
 
 /**
@@ -96,20 +92,10 @@ export function sameResolvedSettings(a: ResolvedUsageSettings, b: ResolvedUsageS
 
 /** Which window the single-window key shows. `fable` is the model-scoped weekly window (Claude only). */
 export type WindowKind = "session" | "weekly" | "fable";
-/** What reset info to show under the percentage. */
-export type ResetDisplay = "datetime" | "countdown" | "both" | "none";
-/** How to tint the key with the provider's brand color. */
-export type ProviderAccent = "frame" | "tint" | "none";
-
 export interface ResolvedSingleWindowSettings {
 	provider: UsageProvider;
 	window: WindowKind;
-	resetDisplay: ResetDisplay;
-	dateFormat: DateFormat;
-	providerAccent: ProviderAccent;
 }
-
-const DATE_FORMATS: DateFormat[] = ["day-month", "iso-short", "weekday"];
 
 function pickEnum<T extends string>(value: string | undefined, allowed: readonly T[], fallback: T): T {
 	return typeof value === "string" && (allowed as readonly string[]).includes(value) ? (value as T) : fallback;
@@ -126,21 +112,9 @@ export function resolveSingleWindowSettings(settings: UsageActionSettings = {}):
 		// Only Claude has a model-scoped weekly window; fall back to the plain weekly one.
 		window = "weekly";
 	}
-	return {
-		provider,
-		window,
-		resetDisplay: pickEnum<ResetDisplay>(settings.resetDisplay, ["datetime", "countdown", "both", "none"], "datetime"),
-		dateFormat: pickEnum<DateFormat>(settings.dateFormat, DATE_FORMATS, "day-month"),
-		providerAccent: pickEnum<ProviderAccent>(settings.providerAccent, ["frame", "tint", "none"], "frame"),
-	};
+	return { provider, window };
 }
 
 export function sameSingleWindowSettings(a: ResolvedSingleWindowSettings, b: ResolvedSingleWindowSettings): boolean {
-	return (
-		a.provider === b.provider &&
-		a.window === b.window &&
-		a.resetDisplay === b.resetDisplay &&
-		a.dateFormat === b.dateFormat &&
-		a.providerAccent === b.providerAccent
-	);
+	return a.provider === b.provider && a.window === b.window;
 }

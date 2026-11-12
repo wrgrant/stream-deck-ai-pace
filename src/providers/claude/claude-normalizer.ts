@@ -10,13 +10,17 @@ import type { ClaudeLimitEntry, ClaudeUsageResponse, ClaudeUsageWindow } from ".
  * rounded to an integer. Missing/invalid values become `null` so the renderer can show a dash
  * instead of crashing.
  */
-function normalizeWindow(window: ClaudeUsageWindow | null | undefined): UsageWindow {
+function normalizeWindow(window: ClaudeUsageWindow | null | undefined, windowSeconds: number): UsageWindow {
 	const util = window?.utilization;
 	const usedPercent =
 		typeof util === "number" && Number.isFinite(util) ? Math.max(0, Math.min(100, Math.round(util))) : null;
 	const resetAt = typeof window?.resets_at === "string" ? window.resets_at : null;
-	return { usedPercent, resetAt };
+	return { usedPercent, resetAt, windowSeconds };
 }
+
+/** The endpoint does not report window lengths; Claude's are fixed by name. */
+const FIVE_HOURS_SEC = 5 * 3600;
+const SEVEN_DAYS_SEC = 7 * 86400;
 
 const FABLE_MODEL_NAME = "fable";
 
@@ -60,9 +64,9 @@ export function normalizeClaudeUsage(
 	thresholds: StatusThresholds = DEFAULT_THRESHOLDS,
 	now: Date = new Date(),
 ): UsageSnapshot {
-	const session = normalizeWindow(raw.five_hour);
-	const weekly = normalizeWindow(raw.seven_day);
-	const fable = normalizeWindow(findFableWindow(raw.limits));
+	const session = normalizeWindow(raw.five_hour, FIVE_HOURS_SEC);
+	const weekly = normalizeWindow(raw.seven_day, SEVEN_DAYS_SEC);
+	const fable = normalizeWindow(findFableWindow(raw.limits), SEVEN_DAYS_SEC);
 
 	return {
 		provider: "claude",

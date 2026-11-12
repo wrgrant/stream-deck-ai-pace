@@ -84,6 +84,28 @@ test("normalizes primary→session (5h), secondary→weekly (7d)", () => {
 	assert.equal(snap.status, "limited"); // weekly at 100
 	// reset_at seconds → ISO
 	assert.equal(snap.session.resetAt, new Date(1780184777 * 1000).toISOString());
+	assert.equal(snap.session.windowSeconds, 18000);
+	assert.equal(snap.weekly.windowSeconds, 604800);
+});
+
+test("a weekly-only plan maps the primary window to weekly by its length, not its slot", () => {
+	// Live shape since Codex dropped the 5-hour limit: primary is the 7-day window, secondary null.
+	const snap = normalizeCodexUsage({
+		rate_limit: {
+			primary_window: { used_percent: 5, limit_window_seconds: 604800, reset_at: 1795004215 },
+			secondary_window: null,
+		},
+		rate_limit_reset_credits: { available_count: 2, applicable_available_count: 0 },
+	});
+	assert.equal(snap.session.usedPercent, null);
+	assert.equal(snap.weekly.usedPercent, 5);
+	assert.equal(snap.weekly.windowSeconds, 604800);
+	assert.equal(snap.weekly.resetAt, new Date(1795004215 * 1000).toISOString());
+	assert.equal(snap.resetCredits, 2);
+});
+
+test("reset credits are null when the response has none", () => {
+	assert.equal(normalizeCodexUsage(RAW).resetCredits, null);
 });
 
 test("missing rate_limit → null windows, ok status, no throw", () => {

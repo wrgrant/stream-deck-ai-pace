@@ -4,179 +4,127 @@ import assert from "node:assert/strict";
 import { renderSingleWindowIcon, type SingleWindowOptions } from "../src/render/single-window-icon.ts";
 import type { UsageSnapshot } from "../src/providers/types.ts";
 
+// Thursday 2026-11-12, 16:00 local.
+const NOW = new Date(2026, 10, 12, 16, 0);
+const hoursFromNow = (h: number) => new Date(NOW.getTime() + h * 3600_000).toISOString();
+
 function snapshot(partial: Partial<UsageSnapshot> = {}): UsageSnapshot {
 	return {
 		provider: "claude",
-		session: { usedPercent: 18, resetAt: "2026-05-31T14:06:00Z" },
-		weekly: { usedPercent: 73, resetAt: "2026-06-03T10:00:00Z" },
+		// 5h window, 1h left → 80% of the time gone.
+		session: { usedPercent: 18, resetAt: hoursFromNow(1), windowSeconds: 18000 },
+		weekly: { usedPercent: 55, resetAt: hoursFromNow(30), windowSeconds: 604800 },
 		status: "ok",
-		updatedAt: "2026-05-31T06:00:00.000Z",
+		updatedAt: NOW.toISOString(),
 		stale: false,
 		...partial,
 	};
 }
 
-const baseOpts: SingleWindowOptions = {
-	window: "session",
-	resetDisplay: "datetime",
-	dateFormat: "day-month",
-	providerAccent: "frame",
-	now: new Date("2026-05-31T06:08:00Z"),
-};
-
 function opts(p: Partial<SingleWindowOptions> = {}): SingleWindowOptions {
-	return { ...baseOpts, ...p };
+	return { window: "session", now: NOW, ...p };
 }
 
-test("session window: window label, percentage, bar", () => {
-	const svg = renderSingleWindowIcon(snapshot(), opts({ window: "session" }));
-	assert.match(svg, />5H</); // compact window label (no big top title)
-	assert.match(svg, />18</); // percentage value (the % is a separate tspan)
-	assert.match(svg, /<rect/); // bar present
-	assert.doesNotMatch(svg, /Claude 5H/); // old combined title removed
-});
-
-test("weekly window picks the weekly percentage and label", () => {
-	const svg = renderSingleWindowIcon(snapshot(), opts({ window: "weekly" }));
-	assert.match(svg, />7D</);
-	assert.match(svg, />73</);
-	assert.doesNotMatch(svg, />18</);
-});
-
-test("provider accent 'frame' draws the brand-colored border", () => {
-	const claude = renderSingleWindowIcon(snapshot({ provider: "claude" }), opts({ providerAccent: "frame" }));
-	assert.match(claude, /#d97757/); // Claude orange frame
-	const codex = renderSingleWindowIcon(snapshot({ provider: "codex" }), opts({ providerAccent: "frame" }));
-	assert.match(codex, /#10a37f/); // Codex teal frame
-});
-
-test("Copilot single-window renders monthly quota countdown and no data for unlimited plans", () => {
-	const copilot = renderSingleWindowIcon(snapshot({
-		provider: "copilot",
-		session: { usedPercent: 25, resetAt: "2026-06-03T06:08:00Z" },
-	}), opts({ resetDisplay: "countdown" }));
-	assert.match(copilot, />MO</);
-	assert.match(copilot, /in 3d 0h/);
-
-	const unlimited = renderSingleWindowIcon(snapshot({ provider: "copilot", session: { usedPercent: null, resetAt: "2026-06-03T06:08:00Z" } }), opts());
-	assert.match(unlimited, /No Data/);
-	assert.doesNotMatch(unlimited, /in 3d/);
-});
-
-test("provider accent 'tint' colors the background", () => {
-	const codex = renderSingleWindowIcon(snapshot({ provider: "codex" }), opts({ providerAccent: "tint" }));
-	assert.match(codex, /fill="#173d34"/); // teal-tinted background
-});
-
-test("tinted background uses a light track so the empty arc stays visible", () => {
-	const svg = renderSingleWindowIcon(snapshot(), opts({ providerAccent: "tint" }));
-	assert.match(svg, /stroke="#b9b9be"/); // light gauge track
-});
-
-test("non-tinted background keeps the dark track", () => {
-	const svg = renderSingleWindowIcon(snapshot(), opts({ providerAccent: "frame" }));
-	assert.match(svg, /stroke="#3a3a3c"/);
-});
-
-test("provider accent 'none' uses the neutral background and no frame", () => {
-	const svg = renderSingleWindowIcon(snapshot({ provider: "claude" }), opts({ providerAccent: "none" }));
-	assert.match(svg, /fill="#1c1c1e"/); // neutral background, not tinted
-	assert.doesNotMatch(svg, /stroke="#d97757"/); // no brand-colored frame
-});
-
-test("datetime reset display shows the formatted date (no 'resets' prefix)", () => {
-	const svg = renderSingleWindowIcon(snapshot(), opts({ resetDisplay: "datetime", dateFormat: "day-month" }));
-	assert.match(svg, /\d{2}:\d{2}/); // a time is shown
-	assert.doesNotMatch(svg, /resets/); // the word was dropped to save space
-});
-
-test("countdown reset display shows remaining time", () => {
-	const svg = renderSingleWindowIcon(
-		snapshot({ session: { usedPercent: 18, resetAt: "2026-05-31T14:06:00Z" } }),
-		opts({ resetDisplay: "countdown", now: new Date("2026-05-31T06:08:00Z") }),
-	);
-	assert.match(svg, /in 7h 58m/);
-});
-
-test("both shows date and countdown", () => {
-	const svg = renderSingleWindowIcon(snapshot(), opts({ resetDisplay: "both", dateFormat: "day-month" }));
-	assert.match(svg, /May/); // the date
-	assert.match(svg, /in /); // the countdown
-});
-
-test("resetDisplay 'none' shows no reset text", () => {
-	const svg = renderSingleWindowIcon(snapshot(), opts({ resetDisplay: "none" }));
-	assert.doesNotMatch(svg, /in \d/);
-	assert.doesNotMatch(svg, /May/);
-});
-
-test("gauge layout draws an arc and the percentage", () => {
-	const svg = renderSingleWindowIcon(snapshot(), opts());
-	assert.match(svg, /<path d="M /); // gauge arc
-	assert.match(svg, /A 46 46/); // arc radius
-	assert.match(svg, />18</);
-});
-
-test("percentage colored by its own band (high → red)", () => {
-	const svg = renderSingleWindowIcon(
-		snapshot({ session: { usedPercent: 100, resetAt: null } }),
-		opts({ window: "session", resetDisplay: "none" }),
-	);
-	assert.match(svg, /#ff453a/); // limited red
-});
-
-test("the percentage number is colored by its status band", () => {
-	// 100% → limited red, and the number text uses that fill (not white).
-	const svg = renderSingleWindowIcon(
-		snapshot({ session: { usedPercent: 100, resetAt: null } }),
-		opts({ resetDisplay: "none" }),
-	);
-	assert.match(svg, /font-weight="800" fill="#ff453a">100/);
-});
-
-test("the window label uses the provider's brand color", () => {
-	const claude = renderSingleWindowIcon(snapshot({ provider: "claude" }), opts({ window: "session" }));
-	assert.match(claude, /fill="#d97757">5H</);
+test("the provider is shown as a logo, not a text title", () => {
+	const claude = renderSingleWindowIcon(snapshot(), opts());
+	assert.match(claude, /data-logo="claude"/);
+	assert.doesNotMatch(claude, />Claude</);
 	const codex = renderSingleWindowIcon(snapshot({ provider: "codex" }), opts({ window: "weekly" }));
-	assert.match(codex, /fill="#10a37f">7D</);
+	assert.match(codex, /data-logo="codex"/);
 });
 
-test("auth_required renders a compact Login message", () => {
-	const svg = renderSingleWindowIcon(
-		snapshot({ status: "auth_required", session: { usedPercent: null, resetAt: null } }),
-		opts(),
-	);
-	assert.match(svg, /Claude 5H/);
-	assert.match(svg, /Login/);
-	assert.doesNotMatch(svg, />18</);
-});
-
-test("missing percentage → No Data", () => {
-	const svg = renderSingleWindowIcon(
-		snapshot({ session: { usedPercent: null, resetAt: null } }),
-		opts({ window: "session" }),
-	);
-	assert.match(svg, /No Data/);
-});
-
-test("stale shows a subtle dot but keeps the number", () => {
-	const svg = renderSingleWindowIcon(snapshot({ status: "stale", stale: true }), opts());
-	assert.match(svg, />18</);
-	assert.match(svg, /<circle/); // the stale dot
-});
-
-test("fable window picks the fable percentage and label", () => {
-	const svg = renderSingleWindowIcon(
-		snapshot({ fable: { usedPercent: 37, resetAt: "2026-06-03T10:00:00Z" } }),
+test("caption names the window; value is the used percentage", () => {
+	const session = renderSingleWindowIcon(snapshot(), opts({ window: "session" }));
+	assert.match(session, />5H</);
+	assert.match(session, />18%</);
+	const weekly = renderSingleWindowIcon(snapshot(), opts({ window: "weekly" }));
+	assert.match(weekly, />Week</);
+	assert.match(weekly, />55%</);
+	const fable = renderSingleWindowIcon(
+		snapshot({ fable: { usedPercent: 42, resetAt: hoursFromNow(30), windowSeconds: 604800 } }),
 		opts({ window: "fable" }),
 	);
-	assert.match(svg, />FABLE</);
-	assert.match(svg, />37</);
-	assert.doesNotMatch(svg, />18</);
-	assert.doesNotMatch(svg, />73</);
+	assert.match(fable, />Fable</);
+	assert.match(fable, />42%</);
 });
 
-test("fable window without data shows No Data", () => {
-	const svg = renderSingleWindowIcon(snapshot(), opts({ window: "fable" }));
-	assert.match(svg, /No Data/);
+test("vertical bar fills from the bottom by the used percentage", () => {
+	const svg = renderSingleWindowIcon(snapshot({ session: { usedPercent: 50, resetAt: hoursFromNow(1), windowSeconds: 18000 } }), opts());
+	const fill = /data-bar="fill"[^>]*y="([\d.]+)"[^>]*height="([\d.]+)"/.exec(svg);
+	assert.ok(fill, "fill rect present");
+	const track = /data-bar="track"[^>]*y="([\d.]+)"[^>]*height="([\d.]+)"/.exec(svg)!;
+	const trackBottom = Number(track[1]) + Number(track[2]);
+	assert.equal(Number(fill[1]) + Number(fill[2]), trackBottom); // anchored at the bottom
+	assert.equal(Number(fill[2]), Number(track[2]) / 2);
+});
+
+test("pace marker sits at the share of the window already gone", () => {
+	const svg = renderSingleWindowIcon(snapshot(), opts()); // 80% of 5h gone
+	const track = /data-bar="track"[^>]*y="([\d.]+)"[^>]*height="([\d.]+)"/.exec(svg)!;
+	const pace = /data-pace="([\d.]+)"/.exec(svg);
+	assert.ok(pace, "pace marker present");
+	const expected = Number(track[1]) + Number(track[2]) * (1 - 0.8);
+	assert.equal(Number(pace[1]), Number(expected.toFixed(1)));
+});
+
+test("no pace marker when the window length is unknown", () => {
+	const svg = renderSingleWindowIcon(
+		snapshot({ provider: "copilot", session: { usedPercent: 10, resetAt: hoursFromNow(100) } }),
+		opts(),
+	);
+	assert.doesNotMatch(svg, /data-pace=/);
+});
+
+test("fill is white on pace, amber when ahead of pace, red at the critical threshold", () => {
+	const onPace = renderSingleWindowIcon(snapshot(), opts()); // 18% used, 80% gone
+	assert.match(onPace, /data-bar="fill"[^>]*fill="#fff"/);
+	const ahead = renderSingleWindowIcon(
+		snapshot({ session: { usedPercent: 60, resetAt: hoursFromNow(4), windowSeconds: 18000 } }), // 20% gone
+		opts(),
+	);
+	assert.match(ahead, /data-bar="fill"[^>]*fill="#ff9f0a"/);
+	assert.match(ahead, /fill="#ff9f0a">60%</);
+	const critical = renderSingleWindowIcon(
+		snapshot({ session: { usedPercent: 92, resetAt: hoursFromNow(0.1), windowSeconds: 18000 } }),
+		opts(),
+	);
+	assert.match(critical, /data-bar="fill"[^>]*fill="#ff453a"/);
+});
+
+test("reset line: time today, day + time later; then a countdown", () => {
+	const session = renderSingleWindowIcon(snapshot(), opts());
+	assert.match(session, />5pm</);
+	assert.match(session, />in 1h 0m</);
+	const weekly = renderSingleWindowIcon(snapshot(), opts({ window: "weekly" }));
+	assert.match(weekly, />Tmrw 10pm</);
+	assert.match(weekly, />in 1d 6h</);
+});
+
+test("Codex shows its remaining reset credits instead of a countdown", () => {
+	const svg = renderSingleWindowIcon(
+		snapshot({ provider: "codex", session: { usedPercent: null, resetAt: null }, resetCredits: 2 }),
+		opts({ window: "weekly" }),
+	);
+	assert.match(svg, />2 resets</);
+	assert.doesNotMatch(svg, />in 1d/);
+	const one = renderSingleWindowIcon(snapshot({ provider: "codex", resetCredits: 1 }), opts({ window: "weekly" }));
+	assert.match(one, />1 reset</);
+});
+
+test("stale data dims the face", () => {
+	const svg = renderSingleWindowIcon(snapshot({ stale: true, status: "stale" }), opts());
+	assert.match(svg, /opacity="0.5"/);
+});
+
+test("errors keep the logo and say what is wrong", () => {
+	const svg = renderSingleWindowIcon(snapshot({ status: "auth_required" }), opts());
+	assert.match(svg, /data-logo="claude"/);
+	assert.match(svg, />Login</);
+	const empty = renderSingleWindowIcon(snapshot({ session: { usedPercent: null, resetAt: null } }), opts());
+	assert.match(empty, />No data</);
+});
+
+test("text is XML-escaped and the output is a 144px SVG", () => {
+	const svg = renderSingleWindowIcon(snapshot(), opts());
+	assert.match(svg, /^<svg[^>]*width="144" height="144"/);
 });

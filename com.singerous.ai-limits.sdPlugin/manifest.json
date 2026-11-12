@@ -1,6 +1,6 @@
 {
 	"Name": "Claude & Codex Usage",
-	"Version": "0.2.0.0",
+	"Version": "0.3.0.0",
 	"Author": "singerous",
 	"Actions": [
 		{
@@ -55,7 +55,7 @@
 			"Name": "Usage (single window)",
 			"UUID": "com.singerous.ai-limits.usage-single",
 			"Icon": "imgs/actions/single/icon",
-			"Tooltip": "Show one usage window (Claude/Codex/Copilot, 5H/7D/MO) with reset time.",
+			"Tooltip": "One usage window per key: logo, percent, a vertical bar with a pace marker, and when it resets.",
 			"PropertyInspectorPath": "ui/single.html",
 			"Controllers": [
 				"Keypad"
