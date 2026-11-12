@@ -24,8 +24,13 @@ const LOGOS: Record<UsageProvider, { path: string; color: string }> = {
 	},
 };
 
-/** A provider logo as an SVG fragment, placed at (x, y) with the given size in key pixels. */
+/**
+ * A provider logo as an SVG fragment, placed at (x, y) with the given size in key pixels.
+ *
+ * Drawn as a transformed group, not a nested `<svg>`: the Stream Deck app renders keys with
+ * QtSvg (SVG Tiny 1.2), which silently skips nested `<svg>` elements.
+ */
 export function logoSvg(provider: UsageProvider, x: number, y: number, size: number): string {
 	const logo = LOGOS[provider];
-	return `<svg data-logo="${provider}" x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 100 100"><path d="${logo.path}" fill="${logo.color}"/></svg>`;
+	return `<g data-logo="${provider}" transform="translate(${x} ${y}) scale(${size / 100})"><path d="${logo.path}" fill="${logo.color}"/></g>`;
 }

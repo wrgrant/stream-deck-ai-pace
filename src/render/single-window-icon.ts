@@ -2,6 +2,7 @@ import type { StatusThresholds, UsageSnapshot, UsageWindow } from "../providers/
 import { DEFAULT_THRESHOLDS } from "../providers/types.ts";
 import { elapsedFraction, formatCountdown, formatResetWhen } from "../utils/time.ts";
 import { logoSvg } from "./logos.ts";
+import { fitFontSize } from "./text-fit.ts";
 import { SIZE, escapeXml } from "./svg.ts";
 import type { WindowKind } from "../settings/usage-settings.ts";
 
@@ -18,7 +19,12 @@ const AMBER = "#ff9f0a";
 const RED = "#ff453a";
 
 /** Vertical bar geometry: right edge of the key, full height inside a 14px margin. */
-const BAR = { x: 118, y: 14, width: 10, height: 116 };
+const BAR = { x: 120, y: 14, width: 10, height: 116 };
+/** Text starts here and must end before the pace arrow (which sits 9px left of the bar). */
+const TEXT_X = 14;
+const TEXT_MAX_WIDTH = BAR.x - 11 - TEXT_X;
+/** Type scale, matched to Elgato's usage key and then one step larger for legibility at arm's length. */
+const TYPE = { caption: 22, value: 40, line: 18, minLine: 14, minValue: 30 };
 /** Percentage points of usage ahead of the elapsed time before the key turns amber. */
 const AHEAD_OF_PACE_POINTS = 10;
 
@@ -56,9 +62,9 @@ export function renderSingleWindowIcon(snapshot: UsageSnapshot, options: SingleW
 
 	return frame(`
   ${header(snapshot, caption)}
-  ${text(16, 76, 34, 700, color, `${used}%`)}
-  ${when ? text(16, 103, 15, 600, WHITE, when, 0.5) : ""}
-  ${detail ? text(16, 125, 15, 600, WHITE, detail, 0.5) : ""}
+  ${fitted(79, TYPE.value, TYPE.minValue, 700, color, `${used}%`)}
+  ${when ? fitted(105, TYPE.line, TYPE.minLine, 600, WHITE, when, 0.55) : ""}
+  ${detail ? fitted(128, TYPE.line, TYPE.minLine, 600, WHITE, detail, 0.55) : ""}
   ${bar(used, color)}
   ${elapsed === null ? "" : paceMarker(elapsed)}`, snapshot.stale);
 }
@@ -109,14 +115,20 @@ function paceMarker(elapsed: number): string {
 }
 
 function header(snapshot: UsageSnapshot, caption: string): string {
-	return `${logoSvg(snapshot.provider, 12, 10, 28)}
-  ${text(44, 32, 18, 600, WHITE, caption)}`;
+	// The logo glyph fills ~80% of its box, so a 32px box puts the mark at ~26px.
+	return `${logoSvg(snapshot.provider, 9, 9, 32)}
+  ${text(45, 34, TYPE.caption, 700, WHITE, caption)}`;
+}
+
+/** A left-aligned text line at the preferred size, shrunk only as far as needed to clear the bar. */
+function fitted(y: number, preferred: number, min: number, weight: number, fill: string, value: string, opacity?: number): string {
+	return text(TEXT_X, y, fitFontSize(value, TEXT_MAX_WIDTH, preferred, min), weight, fill, value, opacity);
 }
 
 function renderMessage(snapshot: UsageSnapshot, caption: string, message: string): string {
 	return frame(`
   ${header(snapshot, caption)}
-  ${text(16, 84, 20, 700, WHITE, message)}`, false);
+  ${fitted(86, TYPE.caption, TYPE.minLine, 700, WHITE, message)}`, false);
 }
 
 function frame(body: string, dimmed: boolean): string {

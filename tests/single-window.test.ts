@@ -128,3 +128,21 @@ test("text is XML-escaped and the output is a 144px SVG", () => {
 	const svg = renderSingleWindowIcon(snapshot(), opts());
 	assert.match(svg, /^<svg[^>]*width="144" height="144"/);
 });
+
+test("only the root <svg>: the Stream Deck app renders keys with QtSvg, which skips nested <svg>", () => {
+	const svg = renderSingleWindowIcon(snapshot(), opts());
+	assert.equal(svg.match(/<svg/g)?.length, 1);
+	assert.match(svg, /<g data-logo="claude" transform="translate\(/);
+});
+
+test("text uses the large size when it fits and shrinks only to stay clear of the bar", () => {
+	const short = renderSingleWindowIcon(snapshot(), opts()); // "5pm"
+	assert.match(short, /font-size="18"[^>]*>5pm</);
+	const long = renderSingleWindowIcon(
+		snapshot({ provider: "codex", resetCredits: 2, weekly: { usedPercent: 5, resetAt: new Date(2026, 10, 18, 6, 16).toISOString(), windowSeconds: 604800 } }),
+		opts({ window: "weekly" }),
+	);
+	const size = Number(/font-size="([\d.]+)"[^>]*>Wed 6:16am</.exec(long)?.[1]);
+	assert.ok(size < 18 && size >= 14, `shrunk to ${size}`);
+	assert.match(long, /font-size="40"[^>]*>5%</);
+});

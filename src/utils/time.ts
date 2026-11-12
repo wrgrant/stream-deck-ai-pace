@@ -71,10 +71,12 @@ export function formatResetWhen(isoString: string | null, now: Date = new Date()
 	if (!isoString) {
 		return null;
 	}
-	const d = new Date(isoString);
-	if (Number.isNaN(d.getTime())) {
+	const exact = new Date(isoString).getTime();
+	if (Number.isNaN(exact)) {
 		return null;
 	}
+	// Resets land a few ms either side of the minute; show the minute they mean.
+	const d = new Date(Math.round(exact / 60_000) * 60_000);
 	const days = Math.round((startOfDay(d) - startOfDay(now)) / 86_400_000);
 	if (days <= 0) {
 		return clock12(d);

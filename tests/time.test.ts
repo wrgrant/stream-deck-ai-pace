@@ -66,3 +66,8 @@ test("elapsedFraction: share of the window already gone", () => {
 	// Already reset → clamped to the end.
 	assert.equal(elapsedFraction({ usedPercent: 1, resetAt: "2026-11-12T21:00:00Z", windowSeconds: 18000 }, now), 1);
 });
+
+test("formatResetWhen: rounds to the nearest minute (a reset at 3:59:59.9 reads 4pm)", () => {
+	const now = new Date(2026, 10, 12, 10, 0);
+	assert.equal(formatResetWhen(new Date(2026, 10, 12, 15, 59, 59, 900).toISOString(), now), "4pm");
+});
