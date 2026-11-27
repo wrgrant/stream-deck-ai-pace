@@ -13,13 +13,13 @@
         "usage",
         "rate-limit"
     ],
-    "homepage": "https://github.com/wrgrant/stream-deck-ai-limits#readme",
+    "homepage": "https://github.com/wrgrant/stream-deck-ai-pace#readme",
     "bugs": {
-        "url": "https://github.com/wrgrant/stream-deck-ai-limits/issues"
+        "url": "https://github.com/wrgrant/stream-deck-ai-pace/issues"
     },
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/wrgrant/stream-deck-ai-limits.git"
+        "url": "git+https://github.com/wrgrant/stream-deck-ai-pace.git"
     },
     "license": "MIT",
     "scripts": {

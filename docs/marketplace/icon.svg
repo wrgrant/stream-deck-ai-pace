@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#1c1c20"/>
+  <!-- track -->
+  <rect x="258" y="76" width="112" height="360" rx="56" fill="#34343b"/>
+  <!-- fill: usage -->
+  <rect x="258" y="196" width="112" height="240" rx="56" fill="#f2f2f7"/>
+  <!-- pace notch -->
+  <rect x="248" y="268" width="132" height="16" fill="#1c1c20"/>
+  <!-- pace arrow -->
+  <path d="M 142 216 L 230 276 L 142 336 Z" fill="#ff8a3d"/>
+</svg>

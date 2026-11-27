@@ -75,7 +75,7 @@ You only need the CLI for the provider(s) you want to display.
 ### From a release (recommended)
 
 1. Download the latest `dev.wgrant.ai-pace.streamDeckPlugin` from the
-   [Releases](https://github.com/wrgrant/stream-deck-ai-limits/releases) page.
+   [Releases](https://github.com/wrgrant/stream-deck-ai-pace/releases) page.
 2. Double-click it — the Stream Deck app installs it.
 3. Find the **AI Pace** category in the actions list and drag an action onto a key.
 
@@ -201,6 +201,12 @@ review before sharing.
   quota as unlimited show **No Data**, with no countdown — there is no percentage to display.
 - The plugin pins the Stream Deck **Node 20** runtime (the Node 24 runtime mishandles a header the
   Codex endpoint requires).
+
+---
+
+## Privacy
+
+AI Pace collects nothing. It has no analytics and no server of its own. It reads each tool's existing sign-in on your computer and sends it only to that provider's own usage endpoint, the same one the provider's command-line app calls. For Antigravity it runs the Antigravity CLI's `/usage` report and reads the result. Logs stay on your computer and never contain tokens.
 
 ---
 

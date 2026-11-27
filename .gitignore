@@ -19,3 +19,6 @@ auth.json
 **/auth.json
 *.pem
 *.key
+
+# Build output and listing renders
+artifacts/
