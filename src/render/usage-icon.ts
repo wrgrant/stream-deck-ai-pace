@@ -42,6 +42,8 @@ function providerLabel(provider: UsageSnapshot["provider"]): string {
 	switch (provider) {
 		case "codex":
 			return "Codex";
+		case "antigravity":
+			return "Antigravity";
 		case "copilot":
 			return "Copilot";
 		case "claude":
