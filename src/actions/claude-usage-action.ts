@@ -8,7 +8,7 @@ import { logger } from "../utils/logger.ts";
 import { UsageActionBase } from "./usage-action-base.ts";
 
 /** Claude Usage action — see {@link UsageActionBase} for the shared lifecycle. */
-@action({ UUID: "com.singerous.ai-limits.claude-usage" })
+@action({ UUID: "dev.wgrant.ai-pace.claude-usage" })
 export class ClaudeUsageAction extends UsageActionBase {
 	protected readonly providerId: UsageProvider = "claude";
 

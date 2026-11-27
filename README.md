@@ -1,17 +1,21 @@
-# Claude & Codex Usage — Stream Deck plugin
+# AI Pace — Stream Deck plugin
 
-Show your **Claude Code**, **Codex CLI**, and **GitHub Copilot** usage limits right on your Elgato
-Stream Deck keys.
+Show your **Claude Code**, **Codex CLI**, **Antigravity (Gemini)**, and **GitHub Copilot** usage limits
+right on your Elgato Stream Deck keys, with a pace marker that tells you whether you're burning
+through a window faster than it refills.
+
+AI Pace began as a fork of [Claude & Codex Usage](https://github.com/Sing3Rous/stream-deck-ai-limits)
+by David Utyuganov.
 
 Each key displays how much of your quota you've used, color-coded by how close you are to the
 limit, and updates automatically. The windows differ per provider: Claude has a rolling
 **5-hour** and **weekly** quota (plus a Fable weekly quota), Codex plans now have only a **weekly**
-quota plus **reset credits**, and Copilot has a single **monthly premium-interactions** quota. No tokens to paste — the plugin reads the credentials the official CLIs already created when
+quota plus **reset credits**, Antigravity has a **5-hour** and a **weekly** Gemini quota, and Copilot has a single **monthly premium-interactions** quota. No tokens to paste — the plugin reads the credentials the official CLIs already created when
 you logged in.
 
 > [!WARNING]
 > This plugin reads usage from **unofficial / internal endpoints** used by the Claude Code, Codex,
-> and GitHub Copilot CLIs. They are not public APIs and **may change or break** without notice.
+> Antigravity, and GitHub Copilot CLIs. They are not public APIs and **may change or break** without notice.
 
 ---
 
@@ -58,6 +62,10 @@ Claude 5H + Claude Week + Codex Week.
   (`gh auth login`). The token is read from `gh auth token` — optionally via a custom
   `hosts.yml`-style file — see [Copilot](#copilot).
 
+- For Antigravity usage: the **Antigravity CLI** installed and signed in with a Google account
+  (standalone `agy`, or the copy T3 Code installs). The plugin runs its `/usage` report, which uses
+  no model tokens, and leaves the Google sign-in to the CLI. Only the Gemini quota is shown.
+
 You only need the CLI for the provider(s) you want to display.
 
 ---
@@ -66,10 +74,10 @@ You only need the CLI for the provider(s) you want to display.
 
 ### From a release (recommended)
 
-1. Download the latest `com.singerous.ai-limits.streamDeckPlugin` from the
-   [Releases](https://github.com/Sing3Rous/stream-deck-ai-limits/releases) page.
+1. Download the latest `dev.wgrant.ai-pace.streamDeckPlugin` from the
+   [Releases](https://github.com/wrgrant/stream-deck-ai-limits/releases) page.
 2. Double-click it — the Stream Deck app installs it.
-3. Find the **Claude & Codex Usage** category in the actions list and drag an action onto a key.
+3. Find the **AI Pace** category in the actions list and drag an action onto a key.
 
 ### From source (development)
 
@@ -77,8 +85,8 @@ You only need the CLI for the provider(s) you want to display.
 npm install
 npm run build
 # link the plugin into the Stream Deck app and start it:
-npx streamdeck link com.singerous.ai-limits.sdPlugin
-npx streamdeck restart com.singerous.ai-limits
+npx streamdeck link dev.wgrant.ai-pace.sdPlugin
+npx streamdeck restart dev.wgrant.ai-pace
 ```
 
 `npm run watch` rebuilds and restarts the plugin on change.
@@ -179,7 +187,7 @@ Claude token renewal belongs to Claude Code. The plugin never exchanges its refr
 | **Error** | Network error or an unexpected response. | Check your connection. If it persists, the unofficial endpoint may have changed — please file an issue. |
 | Small dot in the corner | Data is stale (a refresh failed); the numbers shown are the last known good ones. | Usually transient; it clears on the next successful refresh. |
 
-Plugin logs are under `com.singerous.ai-limits.sdPlugin/logs/`. They never contain tokens, but
+Plugin logs are under `dev.wgrant.ai-pace.sdPlugin/logs/`. They never contain tokens, but
 review before sharing.
 
 ---

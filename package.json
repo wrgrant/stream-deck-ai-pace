@@ -1,6 +1,6 @@
 {
-    "name": "stream-deck-ai-limits",
-    "version": "0.3.0",
+    "name": "stream-deck-ai-pace",
+    "version": "0.4.0",
     "description": "Elgato Stream Deck plugin that shows Claude Code, Codex CLI, and GitHub Copilot usage limits on your keys.",
     "keywords": [
         "stream-deck",
@@ -13,18 +13,18 @@
         "usage",
         "rate-limit"
     ],
-    "homepage": "https://github.com/Sing3Rous/stream-deck-ai-limits#readme",
+    "homepage": "https://github.com/wrgrant/stream-deck-ai-limits#readme",
     "bugs": {
-        "url": "https://github.com/Sing3Rous/stream-deck-ai-limits/issues"
+        "url": "https://github.com/wrgrant/stream-deck-ai-limits/issues"
     },
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/Sing3Rous/stream-deck-ai-limits.git"
+        "url": "git+https://github.com/wrgrant/stream-deck-ai-limits.git"
     },
     "license": "MIT",
     "scripts": {
         "build": "rollup -c",
-        "watch": "rollup -c -w --watch.onEnd=\"streamdeck restart com.singerous.ai-limits\"",
+        "watch": "rollup -c -w --watch.onEnd=\"streamdeck restart dev.wgrant.ai-pace\"",
         "test": "node --experimental-strip-types --test \"tests/**/*.test.ts\"",
         "lint:tsc": "tsc --noEmit"
     },
