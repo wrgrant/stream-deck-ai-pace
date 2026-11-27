@@ -41,10 +41,10 @@ Color bands for the two-bar keys (configurable): `0–69%` green · `70–89%` y
  in 1h 34m         █   countdown — or, for Codex, how many reset credits you hold
 ```
 
-The bar on the right is usage, filling from the bottom. The **▸ pace marker** beside it shows how
-much of the window's time has already gone — where usage would be if spread evenly. Fill and
-percentage stay white while usage is at or behind the marker, turn **amber** when usage runs more
-than 10 points ahead of it, and **red** at the critical threshold (with no known window length,
+The bar on the right is usage, filling from the bottom. The **▸ pace marker** beside it sits 10
+points above even use: where usage would be if spread evenly over the window, plus 10. Fill and
+percentage stay white while usage is at or below the marker, turn **amber** once usage passes it,
+and **red** at the critical threshold (with no known window length,
 amber starts at the warning threshold). Stale data dims the key. Use one key per window, e.g.
 Claude 5H + Claude Week + Codex Week.
 
