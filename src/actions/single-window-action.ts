@@ -8,6 +8,7 @@ import type {
 } from "@elgato/streamdeck";
 
 import { getSharedCache } from "../cache/ttl-cache.ts";
+import { AntigravityProvider } from "../providers/antigravity/antigravity-provider.ts";
 import { ClaudeProvider } from "../providers/claude/claude-provider.ts";
 import { CodexProvider } from "../providers/codex/codex-provider.ts";
 import { CopilotProvider } from "../providers/copilot/copilot-provider.ts";
@@ -161,6 +162,14 @@ function createProvider(display: ResolvedSingleWindowSettings, usage: ResolvedUs
 	if (display.provider === "codex") {
 		return new CodexProvider({
 			cache: getSharedCache("codex", ttlMs, usage),
+			thresholds: usage.thresholds,
+			customCredentialsPath: usage.customCredentialsPath,
+			logger,
+		});
+	}
+	if (display.provider === "antigravity") {
+		return new AntigravityProvider({
+			cache: getSharedCache("antigravity", ttlMs, usage),
 			thresholds: usage.thresholds,
 			customCredentialsPath: usage.customCredentialsPath,
 			logger,

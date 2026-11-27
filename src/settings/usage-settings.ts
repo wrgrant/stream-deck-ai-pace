@@ -103,7 +103,7 @@ function pickEnum<T extends string>(value: string | undefined, allowed: readonly
 
 /** Validate the single-window display settings, falling back to sensible defaults. */
 export function resolveSingleWindowSettings(settings: UsageActionSettings = {}): ResolvedSingleWindowSettings {
-	const provider = pickEnum<UsageProvider>(settings.provider, ["claude", "codex", "copilot"], "claude");
+	const provider = pickEnum<UsageProvider>(settings.provider, ["claude", "codex", "copilot", "antigravity"], "claude");
 	let window = pickEnum<WindowKind>(settings.window, ["session", "weekly", "fable"], "session");
 	if (provider === "copilot") {
 		// Copilot has no weekly quota — its session window IS the monthly premium usage.
