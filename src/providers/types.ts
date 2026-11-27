@@ -30,6 +30,11 @@ export interface UsageWindow {
 	usedPercent: number | null;
 	/** ISO timestamp of when this window resets. `null` when unknown/missing. */
 	resetAt: string | null;
+	/**
+	 * Full length of the window in seconds (5h = 18000, 7d = 604800). With `resetAt` it gives how
+	 * far through the window we are, which the key draws as a pace marker. Absent when unknown.
+	 */
+	windowSeconds?: number | null;
 }
 
 /**
@@ -46,6 +51,11 @@ export interface UsageSnapshot {
 	 * Only the Claude provider sets it; absent for providers without a per-model window.
 	 */
 	fable?: UsageWindow;
+	/**
+	 * Codex only: how many limit-reset credits the account holds (each one resets the weekly
+	 * window on demand). `null` when the response has none; absent for other providers.
+	 */
+	resetCredits?: number | null;
 	status: UsageStatus;
 	/** ISO timestamp of when this snapshot was produced. */
 	updatedAt: string;

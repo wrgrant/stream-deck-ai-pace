@@ -22,6 +22,9 @@ test("maps five_hour→session and seven_day→weekly", () => {
 	assert.equal(snap.weekly.resetAt, "2026-06-02T00:00:00Z");
 	assert.equal(snap.stale, false);
 	assert.equal(snap.updatedAt, NOW.toISOString());
+	// The endpoint gives no window length; Claude's windows are fixed at 5 hours and 7 days.
+	assert.equal(snap.session.windowSeconds, 5 * 3600);
+	assert.equal(snap.weekly.windowSeconds, 7 * 86400);
 });
 
 test("rounds fractional utilization to an integer", () => {
@@ -98,14 +101,14 @@ test("fable window comes from the weekly_scoped Fable entry in `limits`", () => 
 
 test("fable window is empty when `limits` is missing or has no Fable entry", () => {
 	const none = normalize({ five_hour: { utilization: 1 }, seven_day: { utilization: 0 } });
-	assert.deepEqual(none.fable, { usedPercent: null, resetAt: null });
+	assert.deepEqual(none.fable, { usedPercent: null, resetAt: null, windowSeconds: 604800 });
 
 	const other = normalize({
 		five_hour: { utilization: 1 },
 		seven_day: { utilization: 0 },
 		limits: [{ kind: "weekly_scoped", percent: 90, scope: { model: { display_name: "Opus" } } }],
 	});
-	assert.deepEqual(other.fable, { usedPercent: null, resetAt: null });
+	assert.deepEqual(other.fable, { usedPercent: null, resetAt: null, windowSeconds: 604800 });
 });
 
 test("fable window is found for a versioned model name", () => {
@@ -139,7 +142,7 @@ test("fable matching does not catch other models or lookalike names", () => {
 			seven_day: { utilization: 0 },
 			limits: [{ kind: "weekly_scoped", percent: 90, scope: { model } }],
 		});
-		assert.deepEqual(snap.fable, { usedPercent: null, resetAt: null }, `should not match ${JSON.stringify(model)}`);
+		assert.deepEqual(snap.fable, { usedPercent: null, resetAt: null, windowSeconds: 604800 }, `should not match ${JSON.stringify(model)}`);
 	}
 });
 
