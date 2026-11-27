@@ -3,24 +3,23 @@
 ## Name
 AI Pace
 
-## Description (1473 of 1,500 characters; the first paragraph is the search snippet)
-Free, open-source Stream Deck keys that forecast whether Claude Code, Codex, Antigravity (Gemini) and GitHub Copilot usage limits will last until reset. A key turns amber when usage is more than 10 points ahead of an even rate.
+## Description (1487 of 1,500 characters; the first paragraph is the search snippet)
+Free, open-source Stream Deck keys for Claude Code, Codex, Antigravity (Gemini) and GitHub Copilot usage limits. A pace marker shows if the rest of each limit will last: the key turns amber when usage runs more than 10 points ahead of even use.
 
-Each key shows one limit: percent used, a fill bar, reset time, countdown and a pace marker at the even rate. Example: 2 hours into a 5-hour window, the even rate is 40%. At 55% used, the key turns amber. At 90% used (adjustable), it turns red.
+Each key shows one limit: percent used, a fill bar, reset time, countdown and the pace marker. Example: 2 hours into a 5-hour window, the even rate is 40%. At 55% used, the key turns amber. Up to 10 points ahead, it stays white. At 90% used (adjustable), it turns red.
 
-Supported limits
 - Claude Code: 5-hour, weekly, weekly per model
 - Codex: weekly (and 5-hour on some plans), reset credits
 - Antigravity: Gemini 5-hour and weekly
 - GitHub Copilot: monthly premium requests
 
-No API keys or tokens to paste. AI Pace reads the sign-in of each tool and does not renew or change it. Requests go only to each provider's usage endpoint. No telemetry. Source: github.com/wrgrant/stream-deck-ai-pace. Refresh: every 2 minutes (adjustable), or press the key.
+No API keys or tokens to paste. AI Pace reads the sign-in each tool already has and never renews or changes it. Requests go only to each provider's usage endpoint (for Antigravity, the CLI's own /usage report). No telemetry. Source: github.com/wrgrant/stream-deck-ai-pace
 
-Requires Stream Deck 7.1 or later on macOS 12+ or Windows 10+, and each tracked tool installed and signed in: Claude Code, Codex CLI, Antigravity CLI or GitHub CLI.
+Requires Stream Deck 7.1 or later on macOS 12+ or Windows 10+, and each tracked tool installed and signed in. Keys only; no dial support. Refresh: every 2 minutes (adjustable), or press the key.
 
-The usage endpoints are unofficial. A provider change can stop a key until an update.
+The usage endpoints are unofficial and can change.
 
-Forked from Claude & Codex Usage by singerous (MIT); adds the pace marker and Antigravity. Designed, tested and maintained by William Grant. Code, description and gallery images drafted with AI assistance. Not affiliated with Anthropic, OpenAI, Google or GitHub.
+Forked from Claude & Codex Usage by singerous (MIT); adds the pace marker and Antigravity. Designed, tested and maintained by William Grant. Code, description and gallery text drafted with AI assistance. Not affiliated with Anthropic, OpenAI, Google or GitHub.
 
 ## Release notes (0.4.0)
 First release as AI Pace.
@@ -38,7 +37,7 @@ Free
 
 ## Image copy
 ### Thumbnail tagline (under the name "AI Pace")
-Each key turns amber when an AI coding limit runs ahead of pace.
+AI coding limits on Stream Deck keys. A pace marker shows if they will last.
 
 ### Gallery 1 (five keys: Claude 5H, Claude Week, Codex Week, Antigravity 5H, Copilot Month)
 Headline: Four AI tools. One limit per key.
