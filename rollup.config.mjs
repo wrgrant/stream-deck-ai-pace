@@ -6,7 +6,7 @@ import path from "node:path";
 import url from "node:url";
 
 const isWatching = !!process.env.ROLLUP_WATCH;
-const sdPlugin = "com.singerous.ai-limits.sdPlugin";
+const sdPlugin = "dev.wgrant.ai-pace.sdPlugin";
 
 /**
  * @type {import('rollup').RollupOptions}

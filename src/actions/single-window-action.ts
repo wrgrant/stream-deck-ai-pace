@@ -47,7 +47,7 @@ interface KeyRuntime {
  * size, with the reset date/time and/or countdown. Provider, window, layout and reset display
  * are all chosen in the Property Inspector.
  */
-@action({ UUID: "com.singerous.ai-limits.usage-single" })
+@action({ UUID: "dev.wgrant.ai-pace.usage-single" })
 export class SingleWindowAction extends SingletonAction<UsageActionSettings> {
 	private readonly instances = new Map<string, KeyRuntime>();
 

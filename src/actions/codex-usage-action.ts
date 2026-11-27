@@ -8,7 +8,7 @@ import { logger } from "../utils/logger.ts";
 import { UsageActionBase } from "./usage-action-base.ts";
 
 /** Codex Usage action — see {@link UsageActionBase} for the shared lifecycle. */
-@action({ UUID: "com.singerous.ai-limits.codex-usage" })
+@action({ UUID: "dev.wgrant.ai-pace.codex-usage" })
 export class CodexUsageAction extends UsageActionBase {
 	protected readonly providerId: UsageProvider = "codex";
 

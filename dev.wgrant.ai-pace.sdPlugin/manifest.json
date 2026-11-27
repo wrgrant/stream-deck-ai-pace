@@ -1,11 +1,11 @@
 {
-	"Name": "Claude & Codex Usage",
-	"Version": "0.3.0.0",
-	"Author": "singerous",
+	"Name": "AI Pace",
+	"Version": "0.4.0.0",
+	"Author": "William Grant",
 	"Actions": [
 		{
 			"Name": "Claude Usage",
-			"UUID": "com.singerous.ai-limits.claude-usage",
+			"UUID": "dev.wgrant.ai-pace.claude-usage",
 			"Icon": "imgs/actions/claude/icon",
 			"Tooltip": "Show Claude Code 5-hour and weekly usage limits.",
 			"PropertyInspectorPath": "ui/claude.html",
@@ -21,7 +21,7 @@
 		},
 		{
 			"Name": "Codex Usage",
-			"UUID": "com.singerous.ai-limits.codex-usage",
+			"UUID": "dev.wgrant.ai-pace.codex-usage",
 			"Icon": "imgs/actions/codex/icon",
 			"Tooltip": "Show Codex CLI 5-hour and weekly usage limits.",
 			"PropertyInspectorPath": "ui/codex.html",
@@ -37,7 +37,7 @@
 		},
 		{
 			"Name": "Copilot Usage",
-			"UUID": "com.singerous.ai-limits.copilot-usage",
+			"UUID": "dev.wgrant.ai-pace.copilot-usage",
 			"Icon": "imgs/actions/copilot/icon",
 			"Tooltip": "Show GitHub Copilot monthly premium usage on your keys.",
 			"PropertyInspectorPath": "ui/copilot.html",
@@ -53,7 +53,7 @@
 		},
 		{
 			"Name": "Usage (single window)",
-			"UUID": "com.singerous.ai-limits.usage-single",
+			"UUID": "dev.wgrant.ai-pace.usage-single",
 			"Icon": "imgs/actions/single/icon",
 			"Tooltip": "One usage window per key: logo, percent, a vertical bar with a pace marker, and when it resets.",
 			"PropertyInspectorPath": "ui/single.html",
@@ -68,10 +68,10 @@
 			]
 		}
 	],
-	"Category": "Claude & Codex Usage",
+	"Category": "AI Pace",
 	"CategoryIcon": "imgs/plugin/category-icon",
 	"CodePath": "bin/plugin.js",
-	"Description": "Show Claude Code, Codex CLI, and GitHub Copilot usage limits on your keys.",
+	"Description": "See whether your Claude Code, Codex, Antigravity (Gemini) and Copilot usage is ahead of or behind the pace its window allows.",
 	"Icon": "imgs/plugin/marketplace",
 	"SDKVersion": 3,
 	"Software": {
@@ -90,5 +90,5 @@
 	"Nodejs": {
 		"Version": "20"
 	},
-	"UUID": "com.singerous.ai-limits"
+	"UUID": "dev.wgrant.ai-pace"
 }
