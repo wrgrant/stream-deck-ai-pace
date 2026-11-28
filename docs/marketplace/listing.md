@@ -41,11 +41,10 @@ Icon, the name "AI Pace" and the line "Know your limits", over four live keys: C
 
 ### Gallery 1 (five keys: Claude 5H, Claude Week, Codex Week, Antigravity 5H, Copilot Month)
 Headline: Enabling your inner tokenmaxxer
-Sub: Claude Code · Codex · Antigravity (Gemini) · GitHub Copilot. One limit per key.
 
 ### Gallery 2 (three keys: on pace / amber / red)
 Headline: Dang son, look at you go
-Sub: White: tokens left to burn. Amber: more than 10 points ahead of pace. Red: 90%.
+Sub: White: catch up. Amber: >10% ahead of pace. Red: almost out.
 Key labels: Amateur · Easy, tiger · Touch grass
 
 ### Gallery 3 (three keys: 5-hour, weekly with reset credits, monthly)
