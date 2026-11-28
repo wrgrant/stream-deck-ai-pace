@@ -36,8 +36,8 @@ First release as AI Pace.
 Free
 
 ## Image copy
-### Thumbnail (no tagline)
-Icon and the name "AI Pace", over four live keys: Claude Week, Claude 5H in amber, Antigravity 5H, Codex Week.
+### Thumbnail
+Icon, the name "AI Pace" and the line "Know your limits", over four live keys: Claude Week, Claude 5H in amber, Antigravity 5H, Codex Week.
 
 ### Gallery 1 (five keys: Claude 5H, Claude Week, Codex Week, Antigravity 5H, Copilot Month)
 Headline: Four AI tools. One limit per key.
