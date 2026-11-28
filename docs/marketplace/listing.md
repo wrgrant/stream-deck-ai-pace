@@ -49,7 +49,6 @@ Key labels: Amateur · Easy, tiger · Touch grass
 
 ### Gallery 3 (three keys: 5-hour, weekly with reset credits, monthly)
 Headline: Time aware
-Sub: Every key counts down to its reset. Unused tokens don't roll over.
 Key labels: 5-hour · Weekly + reset credits · Monthly
 
 ## Media files (in artifacts/listing/)
