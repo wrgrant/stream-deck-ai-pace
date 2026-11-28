@@ -3,10 +3,10 @@
 ## Name
 AI Pace
 
-## Description (1461 of 1,500 characters; the first paragraph is the search snippet)
-Nothing ruins a Thursday like "limit reached, resets Monday." AI Pace puts Claude Code, Codex, Antigravity (Gemini) and GitHub Copilot limits on Stream Deck keys, and a key turns amber while there is still time to ease off. Free and open source.
+## Description (1496 of 1,500 characters; the first paragraph is the search snippet)
+For the tokenmaxxer in all of us. AI Pace puts Claude Code, Codex, Antigravity (Gemini) and GitHub Copilot limits on Stream Deck keys and shows whether to floor it or ease off before the reset. Unused tokens don't roll over. Free and open source.
 
-Each key shows one limit: percent used, a fill bar, reset time, countdown and a ▸ pace marker at even use. Example: 2 hours into a 5-hour window, the even rate is 40%. At 55% used, the key turns amber. At 90% used (adjustable), it turns red.
+Each key shows one limit: percent used, a fill bar, reset time, countdown and a ▸ pace marker at even use. Example: 2 hours into a 5-hour window, even use is 40%. At 25% used, there are tokens left to burn. At 55%, the key turns amber. At 90% used (adjustable), it turns red.
 
 - Claude Code: 5-hour, weekly, weekly per model
 - Codex: weekly (and 5-hour on some plans), reset credits
@@ -40,17 +40,17 @@ Free
 Icon, the name "AI Pace" and the line "Know your limits", over four live keys: Claude Week, Claude 5H in amber, Antigravity 5H, Codex Week.
 
 ### Gallery 1 (five keys: Claude 5H, Claude Week, Codex Week, Antigravity 5H, Copilot Month)
-Headline: No judgment on the subscriptions
+Headline: Enabling your inner tokenmaxxer
 Sub: Claude Code · Codex · Antigravity (Gemini) · GitHub Copilot. One limit per key.
 
 ### Gallery 2 (three keys: on pace / amber / red)
-Headline: How's it going?
-Sub: Amber when usage runs more than 10 points ahead of even pace. Red at 90%.
-Key labels: Fine · Easy there · Oh no
+Headline: Dang son, look at you go
+Sub: White: tokens left to burn. Amber: more than 10 points ahead of pace. Red: 90%.
+Key labels: Rookie numbers · Easy, tiger · Touch grass
 
 ### Gallery 3 (three keys: 5-hour, weekly with reset credits, monthly)
-Headline: Freedom in 3h 6m
-Sub: Every key shows when its limit resets. Refreshes every 2 minutes, or press it.
+Headline: Need to burn tokens! Build all the things!
+Sub: Every key counts down to its reset. Unused tokens don't roll over.
 Key labels: 5-hour · Weekly + reset credits · Monthly
 
 ## Media files (in artifacts/listing/)
