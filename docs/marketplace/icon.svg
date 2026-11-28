@@ -7,5 +7,5 @@
   <!-- pace notch -->
   <rect x="248" y="268" width="132" height="16" fill="#1c1c20"/>
   <!-- pace arrow -->
-  <path d="M 142 216 L 230 276 L 142 336 Z" fill="#ff8a3d"/>
+  <path d="M 142 216 L 230 276 L 142 336 Z" fill="#f2f2f7"/>
 </svg>
