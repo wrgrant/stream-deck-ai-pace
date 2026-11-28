@@ -48,7 +48,7 @@ Sub: White: catch up. Amber: >10% ahead of pace. Red: almost out.
 Key labels: Amateur · Easy, tiger · Touch grass
 
 ### Gallery 3 (three keys: 5-hour, weekly with reset credits, monthly)
-Headline: Need to burn tokens! Build all the things!
+Headline: Time aware
 Sub: Every key counts down to its reset. Unused tokens don't roll over.
 Key labels: 5-hour · Weekly + reset credits · Monthly
 
