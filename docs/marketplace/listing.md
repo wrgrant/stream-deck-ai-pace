@@ -3,10 +3,10 @@
 ## Name
 AI Pace
 
-## Description (1486 of 1,500 characters; the first paragraph is the search snippet)
-Free, open-source Stream Deck keys for Claude Code, Codex, Antigravity (Gemini) and GitHub Copilot usage limits. A pace marker shows if the rest of each limit will last: when usage passes the marker, the key turns amber.
+## Description (1487 of 1,500 characters; the first paragraph is the search snippet)
+Free, open-source Stream Deck keys for Claude Code, Codex, Antigravity (Gemini) and GitHub Copilot usage limits. A pace marker shows if the rest of each limit will last: the key turns amber when usage runs more than 10 points ahead of even use.
 
-Each key shows one limit: percent used, a fill bar, reset time, countdown and the pace marker. The marker sits 10 points above even use. Example: 2 hours into a 5-hour window, even use is 40%, so the marker is at 50%. At 55% used, the key turns amber. At 90% used (adjustable), it turns red.
+Each key shows one limit: percent used, a fill bar, reset time, countdown and the pace marker. Example: 2 hours into a 5-hour window, the even rate is 40%. At 55% used, the key turns amber. Up to 10 points ahead, it stays white. At 90% used (adjustable), it turns red.
 
 - Claude Code: 5-hour, weekly, weekly per model
 - Codex: weekly (and 5-hour on some plans), reset credits
@@ -45,8 +45,8 @@ Sub: Claude Code · Codex · Antigravity (Gemini) · GitHub Copilot
 
 ### Gallery 2 (three keys: on pace / amber / red)
 Headline: Amber means slow down
-Sub: The ▸ sits 10 points above even use. Fill past it: amber.
-Key labels: On pace · Past the marker · 90% or more
+Sub: The ▸ marks the even rate. More than 10 points ahead of it: amber.
+Key labels: On pace · Over 10 points ahead · 90% or more
 
 ### Gallery 3 (three keys: 5-hour, weekly with reset credits, monthly)
 Headline: Reset time and countdown on every key

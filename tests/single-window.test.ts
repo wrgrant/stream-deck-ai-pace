@@ -58,40 +58,13 @@ test("vertical bar fills from the bottom by the used percentage", () => {
 	assert.equal(Number(fill[2]), Number(track[2]) / 2);
 });
 
-function paceY(svg: string): { y: number; top: number; height: number } {
+test("pace marker sits at the share of the window already gone", () => {
+	const svg = renderSingleWindowIcon(snapshot(), opts()); // 80% of 5h gone
 	const track = /data-bar="track"[^>]*y="([\d.]+)"[^>]*height="([\d.]+)"/.exec(svg)!;
 	const pace = /data-pace="([\d.]+)"/.exec(svg);
 	assert.ok(pace, "pace marker present");
-	return { y: Number(pace[1]), top: Number(track[1]), height: Number(track[2]) };
-}
-
-test("pace marker sits at the amber line: 10 points above even use", () => {
-	// 1h of 5h gone → even use 20%, marker at 30%.
-	const { y, top, height } = paceY(renderSingleWindowIcon(
-		snapshot({ session: { usedPercent: 18, resetAt: hoursFromNow(4), windowSeconds: 18000 } }),
-		opts(),
-	));
-	assert.equal(y, Number((top + height * (1 - 0.3)).toFixed(1)));
-});
-
-test("pace marker pins to the top once the amber line passes 100%", () => {
-	const { y, top } = paceY(renderSingleWindowIcon(snapshot(), opts())); // 80% gone → line at 90%
-	assert.ok(y > top);
-	const late = paceY(renderSingleWindowIcon(
-		snapshot({ session: { usedPercent: 18, resetAt: hoursFromNow(0.25), windowSeconds: 18000 } }), // 95% gone
-		opts(),
-	));
-	assert.equal(late.y, late.top);
-});
-
-test("fill turns amber exactly when it passes the marker", () => {
-	// 2h of 5h gone → even use 40%, marker at 50%.
-	const at = (used: number) => renderSingleWindowIcon(
-		snapshot({ session: { usedPercent: used, resetAt: hoursFromNow(3), windowSeconds: 18000 } }),
-		opts(),
-	);
-	assert.match(at(50), /data-bar="fill"[^>]*fill="#fff"/);
-	assert.match(at(51), /data-bar="fill"[^>]*fill="#ff9f0a"/);
+	const expected = Number(track[1]) + Number(track[2]) * (1 - 0.8);
+	assert.equal(Number(pace[1]), Number(expected.toFixed(1)));
 });
 
 test("no pace marker when the window length is unknown", () => {

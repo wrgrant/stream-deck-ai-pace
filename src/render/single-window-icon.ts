@@ -31,14 +31,14 @@ const AHEAD_OF_PACE_POINTS = 10;
 /**
  * Render one usage window (one provider + one window) as a key face:
  *
- *   [logo] 5H        ┃▲ pace marker: the amber line, 10 points above even use
+ *   [logo] 5H        ┃▲ pace marker: how much of the window's time has gone
  *   18%              ┃  (the bar is usage, filling from the bottom)
  *   5pm              ┃
  *   in 1h 0m         ┃
  *
  * Line 3 is when the window resets (time today, `Tmrw 4pm`, or `Wed 6:16am`). Line 4 is the
  * countdown, or for Codex the number of reset credits left. The bar and percentage are white
- * while the fill is at or below the pace marker, amber once it passes the marker, and red at
+ * while usage is at or behind the pace of time, amber when usage runs ahead of it, and red at
  * the critical threshold.
  */
 export function renderSingleWindowIcon(snapshot: UsageSnapshot, options: SingleWindowOptions): string {
@@ -66,7 +66,7 @@ export function renderSingleWindowIcon(snapshot: UsageSnapshot, options: SingleW
   ${when ? fitted(105, TYPE.line, TYPE.minLine, 600, WHITE, when, 0.55) : ""}
   ${detail ? fitted(128, TYPE.line, TYPE.minLine, 600, WHITE, detail, 0.55) : ""}
   ${bar(used, color)}
-  ${elapsed === null ? "" : paceMarker(amberLine(elapsed))}`, snapshot.stale);
+  ${elapsed === null ? "" : paceMarker(elapsed)}`, snapshot.stale);
 }
 
 /** Usage color: red at critical, amber when running ahead of time (or past warning with no pace), else white. */
@@ -77,12 +77,7 @@ function usageColor(used: number, elapsed: number | null, thresholds: StatusThre
 	if (elapsed === null) {
 		return used >= thresholds.warning ? AMBER : WHITE;
 	}
-	return used > amberLine(elapsed) ? AMBER : WHITE;
-}
-
-/** Usage percent above which the key turns amber: even use plus the allowance. */
-function amberLine(elapsed: number): number {
-	return elapsed * 100 + AHEAD_OF_PACE_POINTS;
+	return used > elapsed * 100 + AHEAD_OF_PACE_POINTS ? AMBER : WHITE;
 }
 
 /** Countdown to reset, or — for Codex — the reset credits left, which matter more there. */
@@ -108,12 +103,11 @@ function bar(used: number, color: string): string {
 }
 
 /**
- * The amber line: a notch cut across the bar plus a small arrow pointing at it from the left,
- * so it reads over both the track and the fill. Fill past it is amber. Pinned to the top of
- * the bar once the line passes 100%.
+ * Where usage would be if spread evenly over the window: a notch cut across the bar plus a
+ * small arrow pointing at it from the left, so it reads over both the track and the fill.
  */
-function paceMarker(linePercent: number): string {
-	const y = num(BAR.y + BAR.height * (1 - Math.min(100, linePercent) / 100));
+function paceMarker(elapsed: number): string {
+	const y = num(BAR.y + BAR.height * (1 - elapsed));
 	return `<g data-pace="${y}">
     <rect x="${BAR.x - 1}" y="${num(y - 1.5)}" width="${BAR.width + 2}" height="3" fill="${BACKGROUND}"/>
     <path d="M ${BAR.x - 9} ${num(y - 5)} L ${BAR.x - 3} ${y} L ${BAR.x - 9} ${num(y + 5)} Z" fill="${WHITE}" fill-opacity="0.75"/>

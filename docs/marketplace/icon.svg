@@ -3,7 +3,7 @@
   <!-- track -->
   <rect x="258" y="76" width="112" height="360" rx="56" fill="#34343b"/>
   <!-- fill: usage -->
-  <rect x="258" y="292" width="112" height="144" rx="56" fill="#f2f2f7"/>
+  <rect x="258" y="196" width="112" height="240" rx="56" fill="#f2f2f7"/>
   <!-- pace notch -->
   <rect x="248" y="268" width="132" height="16" fill="#1c1c20"/>
   <!-- pace arrow -->
