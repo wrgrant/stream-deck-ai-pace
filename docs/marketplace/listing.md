@@ -46,7 +46,7 @@ Sub: Claude Code · Codex · Antigravity (Gemini) · GitHub Copilot. One limit p
 ### Gallery 2 (three keys: on pace / amber / red)
 Headline: Dang son, look at you go
 Sub: White: tokens left to burn. Amber: more than 10 points ahead of pace. Red: 90%.
-Key labels: Rookie numbers · Easy, tiger · Touch grass
+Key labels: Amateur · Menace · Legend
 
 ### Gallery 3 (three keys: 5-hour, weekly with reset credits, monthly)
 Headline: Need to burn tokens! Build all the things!
